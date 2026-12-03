@@ -4,6 +4,7 @@
   lib,
   pkgs,
   modulesPath,
+  utils,
   ...
 }:
 {
@@ -49,13 +50,12 @@
   };
 
   environment.persistence."/persist" = {
+    hideMounts = true;
     directories = [
       "/var"
     ];
     files = [ "/etc/machine-id" ];
   };
-
-  programs.fuse.userAllowOther = true;
 
   systemd.oomd.enable = true;
 
@@ -144,63 +144,32 @@
         "xhci_pci"
         "nvme"
       ];
-      systemd = {
-        extraBin = {
-          "mkdir" = "${pkgs.coreutils}/bin/mkdir";
-          "date" = "${pkgs.coreutils}/bin/date";
-          "stat" = "${pkgs.coreutils}/bin/stat";
-          "mv" = "${pkgs.coreutils}/bin/mv";
-          "find" = "${pkgs.findutils}/bin/find";
-          "btrfs" = "${pkgs.btrfs-progs}/bin/btrfs";
-          "cut" = "${pkgs.coreutils}/bin/cut";
-        };
-        packages = with pkgs; [
-          btrfs-progs
-          coreutils
-          findutils
-          gawk
-          util-linux
+      systemd.services.impermanence = {
+        unitConfig.DefaultDependencies = false;
+        serviceConfig.Type = "oneshot";
+        wantedBy = [ "initrd.target" ];
+        before = [ "sysroot.mount" ];
+        requires = [ "${utils.escapeSystemdPath "/dev/mapper/crypted"}.device" ];
+        after = [
+          "${utils.escapeSystemdPath "/dev/mapper/crypted"}.device"
+          "local-fs-pre.target"
         ];
-
-        services.impermanence = {
-          description = "Reset root subvolume for impermanence";
-          unitConfig.DefaultDependencies = false;
-          serviceConfig.Type = "oneshot";
-          wantedBy = [ "initrd.target" ];
-          before = [ "sysroot.mount" ];
-
-          requires = [ "initrd-root-device.target" ];
-          after = [
-            "initrd-root-device.target"
-          ];
-
-          script = ''
-            set -euo pipefail
-
-            mkdir -p /btrfs_tmp
+        script = ''
+          mkdir /btrfs_tmp
             mount /dev/mapper/crypted /btrfs_tmp
+            trap 'umount /btrfs_tmp' EXIT
             if [[ -e /btrfs_tmp/root ]]; then
                 mkdir -p /btrfs_tmp/old_roots
                 timestamp=$(date --date="@$(stat -c %Y /btrfs_tmp/root)" "+%Y-%m-%-d_%H:%M:%S")
                 mv /btrfs_tmp/root "/btrfs_tmp/old_roots/$timestamp"
             fi
 
-            delete_subvolume_recursively() {
-                IFS=$'\n'
-                for i in $(btrfs subvolume list -o "$1" | cut -f 9- -d ' '); do
-                    delete_subvolume_recursively "/btrfs_tmp/$i"
-                done
-                btrfs subvolume delete "$1"
-            }
-
             for i in $(find /btrfs_tmp/old_roots/ -maxdepth 1 -mtime +30); do
-                delete_subvolume_recursively "$i"
+                btrfs subvolume delete --recursive "$i"
             done
 
             btrfs subvolume create /btrfs_tmp/root
-            umount /btrfs_tmp
-          '';
-        };
+        '';
       };
     };
   };
