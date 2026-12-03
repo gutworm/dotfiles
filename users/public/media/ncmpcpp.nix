@@ -12,48 +12,20 @@
         package = pkgs.ncmpcpp.override { visualizerSupport = true; };
         bindings = [
           {
-            key = "k";
+            key = "ctrl-p";
             command = "scroll_up";
           }
           {
-            key = "j";
+            key = "ctrl-n";
             command = "scroll_down";
           }
           {
-            key = "ctrl-u";
-            command = "page_up";
-          }
-          {
-            key = "ctrl-d";
-            command = "page_down";
-          }
-          {
-            key = "g";
+            key = "<";
             command = "move_home";
           }
           {
-            key = "G";
+            key = ">";
             command = "move_end";
-          }
-          {
-            key = "l";
-            command = "enter_directory";
-          }
-          {
-            key = "l";
-            command = "run_action";
-          }
-          {
-            key = "l";
-            command = "play_item";
-          }
-          {
-            key = "l";
-            command = "next_column";
-          }
-          {
-            key = "l";
-            command = "slave_screen";
           }
           {
             key = "0";
@@ -62,50 +34,6 @@
           {
             key = "9";
             command = "volume_down";
-          }
-          {
-            key = "h";
-            command = "previous_column";
-          }
-          {
-            key = "h";
-            command = "master_screen";
-          }
-          {
-            key = "v";
-            command = "show_visualizer";
-          }
-          {
-            key = "c";
-            command = "show_clock";
-          }
-          {
-            key = "h";
-            command = "jump_to_parent_directory";
-          }
-          {
-            key = "n";
-            command = "next_found_item";
-          }
-          {
-            key = "N";
-            command = "previous_found_item";
-          }
-          {
-            key = ".";
-            command = "show_lyrics";
-          }
-          {
-            key = "F";
-            command = "toggle_crossfade";
-          }
-          {
-            key = "X";
-            command = "clear_main_playlist";
-          }
-          {
-            key = "x";
-            command = "delete_playlist_items";
           }
         ];
         settings = {
