@@ -4,9 +4,6 @@
   username,
   ...
 }:
-let
-  homeDir = config.home-manager.users.${username}.home.homeDirectory;
-in
 {
   home-manager.users.${username} = {
     home.persistence."/persist" = {
@@ -19,9 +16,10 @@ in
   services.slskd = {
     enable = true;
     environmentFile = config.sops.templates."slskd_env".path;
+    user = username;
     settings = {
       shares.directories = [
-        "[Albums]${homeDir}/Music/Albums"
+        "[Albums]/persist/home/${username}/Music/Albums"
       ];
     };
   };
