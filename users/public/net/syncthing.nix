@@ -14,7 +14,7 @@
         devices = {
           phone = {
             name = "Pixel";
-            id = "SB5OW4W-6LJXBFW-6CYZ7WG-RO643HZ-44UAZ67-DB4AELP-TAGLOUU-OS3G7QM";
+            id = "DMUXV7C-WXO6AEK-MNURXZZ-JLR7H7U-RYOBFBN-NRGJHTZ-CV4BZ2P-4FNGEAS";
           };
         };
         folders = {
