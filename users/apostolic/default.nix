@@ -84,7 +84,7 @@ in
             visidata
             gtypist
             localsend
-            gimp
+	    krita
           ];
           sessionVariables = {
             LESS = "-R --mouse";
@@ -101,6 +101,7 @@ in
             ".local/share/keyrings"
             ".local/share/nix"
             ".local/share/iwctl"
+	    ".local/share/krita"
             "Library"
             "Documents"
             "Downloads"
