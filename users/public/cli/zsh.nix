@@ -55,7 +55,7 @@
               export KEYTIMEOUT=1
               
               bindkey '`' autosuggest-accept
-              zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+              zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
               zstyle ':completion:*' menu select
             ";
             zshConfigLast = lib.mkOrder 1500 ''
