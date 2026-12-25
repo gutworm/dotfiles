@@ -2,10 +2,13 @@
 {
   networking = {
     hostName = "chan";
-    enableIPv6 = true;
+    enableIPv6 = false;
     useNetworkd = true;
     wireless.iwd.enable = true;
-    resolvconf.useLocalResolver = true;
+    nameservers = [
+      "127.0.0.1"
+      "::1"
+    ];
     firewall.enable = false;
     useDHCP = false;
     nftables = {
@@ -19,27 +22,23 @@
               type filter hook input priority 0; policy drop;
               iif lo accept comment "accept loopback"
               iif != lo ip daddr 127.0.0.1/8 counter drop comment "drop connections to loopback not coming from loopback"
-              iif != lo ip6 daddr ::1/128 counter drop comment "drop connections to loopback not coming from loopback"
               ct state {established, related} counter accept comment "accept all connections related to connections made by us"
               ct state invalid counter drop comment "early drop of invalid packets"
 
-              ip saddr 192.168.31.0/24 tcp dport { 22000, 53317 } accept comment "Syncthing, LocalSend"
-              ip saddr 192.168.31.0/24 udp dport { 21027, 22000, 53317 } accept comment "Syncthing, LocalSend"
-              tcp dport 50300 accept comment "slskd"
-              udp dport 50300 accept comment "slskd"
+              udp sport 67 udp dport 68 accept comment "allow DHCP client replies"
 
+              tcp dport { 22000, 50300, 53317 } accept comment "Syncthing, slskd, LocalSend"
+              udp dport { 21027, 22000, 53317 } accept comment "Syncthing, LocalSend"
+            
               # allow "ping"
-              ip6 nexthdr icmpv6 icmpv6 type echo-request accept
               ip protocol icmp icmp type echo-request accept
 
               # ICMP
-              ip6 nexthdr icmpv6 icmpv6 type { destination-unreachable, packet-too-big, time-exceeded, parameter-problem, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept
               ip protocol icmp icmp type { destination-unreachable, router-advertisement, time-exceeded, parameter-problem } accept
 
               counter comment "count dropped packets"
             }
 
-	    # Allow all outgoing connections.
             chain output {
               type filter hook output priority 0; policy accept;
             }
@@ -62,6 +61,7 @@
           name = "wlan0";
           DHCP = "yes";
           dhcpConfig.UseDNS = false;
+          linkConfig.RequiredForOnline = "no";
         };
         "20-ethernet" = {
           name = "enp0s31f6";
@@ -77,7 +77,7 @@
 
   services = {
     openssh = {
-      enable = true;
+      enable = false;
       ports = [ 58530 ];
       settings = {
         PasswordAuthentication = false;
@@ -86,6 +86,8 @@
         UseDns = true;
       };
     };
+
+    resolved.enable = false;
 
     dnscrypt-proxy = {
       enable = true;
@@ -99,7 +101,8 @@
         require_nofilter = true;
         require_nolog = true;
         doh_servers = true;
-        block_ipv6 = false;
+        ipv6_servers = false;
+        block_ipv6 = true;
 
         cache_size = 2048;
         cache_min_ttl = 3600;
