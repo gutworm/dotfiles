@@ -1,6 +1,5 @@
 {
   username,
-  pkgs,
   ...
 }:
 {
@@ -12,14 +11,6 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    wireplumber = {
-      enable = true;
-      configPackages = [
-        (pkgs.writeTextDir "share/wireplumber/wireplumber.conf.d/10-bluez.conf" ''
-          bluetooth.autoswitch-to-headset-profile = false
-        '')
-      ];
-    };
   };
 
   home-manager.users.${username} = {
