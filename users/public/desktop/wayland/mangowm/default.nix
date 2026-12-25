@@ -6,6 +6,7 @@
 {
   imports = [
     ../status_bars/mangobar.nix
+    ../screenshot_scripts.nix
     ../../../terminals/foot.nix
     ../../../media/imv.nix
     ../../../bemenu.nix
@@ -37,30 +38,9 @@
       home.packages = with pkgs; [
         libnotify
         wl-clipboard
-        xsel
-        grim
-        slurp
         brightnessctl
         pwvucontrol
         swaybg
-        (writeShellScriptBin "screenshot-to-clip" ''
-          if geometry=$(slurp); then
-            if grim -g "$geometry" - | wl-copy; then
-              notify-send -u low "Screenshot saved to clipboard"
-            else
-              notify-send -u normal "Screenshot failed"
-            fi
-          else
-            notify-send -u critical "Screenshot cancelled"
-          fi
-        '')
-        (writeShellScriptBin "screenshot-save" ''
-          if grim - | tee "$(xdg-user-dir PICTURES)/Screenshots/$(date "+%Y-%m-%d_%H-%M-%S_screenshot.png")" | wl-copy; then
-            notify-send -u low "Screenshot saved"
-          else
-            notify-send -u normal "Screenshot failed"
-          fi
-        '')
       ];
 
       home.pointerCursor = {
@@ -187,8 +167,9 @@
             "SUPER+SHIFT,k,exchange_client,up"
             "SUPER+SHIFT,l,exchange_client,right"
 
-            "NONE,Print,spawn,screenshot-to-clip"
-            "SHIFT,Print,spawn,screenshot-save"
+            "NONE,Print,spawn,screenshot-region"
+            "ALT,Print,spawn,screenshot-region-without-saving"
+            "SHIFT,Print,spawn,screenshot-fullscreen"
 
             "NONE,XF86AudioMute,spawn,wpctl set-mute @DEFAULT_SINK@ toggle"
             "NONE,XF86AudioLowerVolume,spawn,wpctl set-volume @DEFAULT_SINK@ 5%-"
