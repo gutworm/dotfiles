@@ -57,8 +57,6 @@ in
     ../public/games
   ];
 
-  services.getty.autologinUser = "${username}";
-
   users.users.${username} = {
     isNormalUser = true;
     createHome = true;
@@ -84,7 +82,7 @@ in
             visidata
             gtypist
             localsend
-	    krita
+            krita
           ];
           sessionVariables = {
             LESS = "-R --mouse";
@@ -101,7 +99,7 @@ in
             ".local/share/keyrings"
             ".local/share/nix"
             ".local/share/iwctl"
-	    ".local/share/krita"
+            ".local/share/krita"
             "Library"
             "Documents"
             "Downloads"

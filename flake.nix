@@ -49,15 +49,14 @@
       ...
     }:
     flake-parts.lib.mkFlake { inherit inputs; } {
+
       flake = {
-        nixosConfigurations = {
-          chan = nixpkgs.lib.nixosSystem {
-            modules = [
-              ./hosts/chan
-            ];
-            specialArgs = {
-              inherit inputs;
-            };
+        nixosConfigurations.chan = nixpkgs.lib.nixosSystem {
+          modules = [
+            ./hosts/chan
+          ];
+          specialArgs = {
+            inherit inputs;
           };
         };
       };

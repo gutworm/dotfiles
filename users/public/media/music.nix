@@ -41,7 +41,6 @@
       programs = {
         beets = {
           enable = true;
-          mpdIntegration.enableStats = true;
           mpdIntegration.host = config.services.mpd.network.listenAddress;
           mpdIntegration.port = config.services.mpd.network.port;
           settings = {

@@ -1,5 +1,6 @@
 { username, ... }:
 {
+  programs.dconf.enable = true;
   home-manager.users.${username} =
     { pkgs, ... }:
     {
@@ -8,7 +9,6 @@
       };
 
       dconf = {
-        enable = true;
         settings = {
           "org/gnome/desktop/interface" = {
             color-scheme = "prefer-dark";
@@ -36,7 +36,7 @@
       };
       qt = {
         enable = true;
-        platformTheme.name = "gtk";
+        platformTheme.name = "gtk3";
         style.name = "adwaita-dark";
       };
     };

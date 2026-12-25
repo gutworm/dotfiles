@@ -10,6 +10,7 @@
     ../../../terminals/foot.nix
     ../../../media/imv.nix
     ../../../bemenu.nix
+    ../../dark-theme.nix
   ];
 
   fonts = {
@@ -22,11 +23,20 @@
     ];
   };
 
+  services.getty.autologinUser = username;
+
+  environment.loginShellInit = ''
+    if test -f "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"; then
+    . "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
+    fi
+
+    [ "$(tty)" = /dev/tty1 ] && exec mango
+  '';
+
   home-manager.users.${username} =
     {
       lib,
       pkgs,
-      config,
       inputs,
       ...
     }:
@@ -52,14 +62,32 @@
         gtk.enable = true;
       };
 
+      xdg.portal = {
+        enable = true;
+        config = {
+          preferred = {
+            default = "gtk";
+            "org.freedesktop.impl.portal.ScreenCast" = "wlr";
+            "org.freedesktop.impl.portal.Screenshot" = "wlr";
+            "org.freedesktop.impl.portal.Inhibit" = [ ];
+          };
+        };
+        configPackages = [ pkgs.mango ];
+        extraPortals = [
+          pkgs.xdg-desktop-portal-gtk
+          pkgs.xdg-desktop-portal-wlr
+        ];
+
+      };
+
       services = {
         gpg-agent = {
           pinentry.package = lib.mkForce pkgs.pinentry-bemenu;
           pinentry.program = lib.mkForce "pinentry-bemenu";
         };
-        gammastep = {
+        wlsunset = {
           enable = true;
-          provider = "manual";
+          output = "eDP-1";
           latitude = 55.7;
           longitude = 37.6;
         };
@@ -89,6 +117,7 @@
 
       wayland.windowManager.mango = {
         enable = true;
+        package = pkgs.mango;
         systemd.enable = true;
         settings = {
           repeat_rate = 30;
@@ -104,7 +133,6 @@
           disable_middle_paste = 1;
           exec_once = [
             "swaybg -i $(xdg-user-dir PICTURES)/Wallpapers/tyrande.jpg"
-            "gammastep"
           ];
           mousebind = [
             "SUPER,btn_left,moveresize,curmove"
@@ -141,9 +169,6 @@
             "SUPER+SHIFT,7,tagsilent,7"
             "SUPER+SHIFT,8,tagsilent,8"
             "SUPER+SHIFT,9,tagsilent,9"
-
-            "SUPER+SHIFT,w,spawn_shell,env DISPLAY=:0 xsel -ob | wl-copy"
-            "SUPER+SHIFT,y,spawn_shell,wl-paste -n | env DISPLAY=:0 xsel -ib"
 
             "SUPER,space,togglefloating"
             "SUPER,f,togglefullscreen"

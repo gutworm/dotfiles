@@ -33,7 +33,6 @@
         };
         options = {
           localAnnounceEnabled = true;
-          progressUpdateIntervalS = false;
           globalAnnounceEnabled = false;
           relaysEnabled = false;
           natEnabled = false;
