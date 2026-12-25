@@ -1,7 +1,6 @@
 {
   username,
   inputs,
-  pkngs,
   ...
 }:
 {
@@ -20,16 +19,19 @@
         persistence."/persist" = {
           directories = [ ".emacs.d" ];
         };
-        sessionVariables = {
-          ALTERNATE_EDITOR = "";
-          EDITOR = "emacsclient -nw"; # $EDITOR opens in terminal
-          VISUAL = "emacsclient -c -a emacs"; # $VISUAL opens in GUI mode
-        };
         packages = with pkgs; [
-	  hunspell
-	  hunspellDicts.en_US
-	  hunspellDicts.ru_RU
+          nixd
+          graphviz
+          hunspell
+          hunspellDicts.en_US
+          hunspellDicts.ru_RU
         ];
+      };
+
+      services.emacs = {
+        enable = true;
+        startWithUserSession = true;
+        defaultEditor = true;
       };
 
       programs = {

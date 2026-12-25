@@ -65,7 +65,19 @@
 (setq show-paren-context-when-offscreen t)
 
 ;; Theme
-(load-theme 'modus-vivendi-deuteranopia)
+(use-package doom-themes
+  :ensure t
+  :custom
+  ;; Global settings (defaults)
+  (doom-themes-enable-bold t)   ; if nil, bold is universally disabled
+  (doom-themes-enable-italic t) ; if nil, italics is universally disabled
+  :config
+  (load-theme 'doom-one t)
+
+  ;; Enable flashing mode-line on errors
+  (doom-themes-visual-bell-config)
+  ;; Corrects (and improves) org-mode's native fontification.
+  (doom-themes-org-config))
 
 (use-package envrc
   :ensure t
@@ -210,7 +222,8 @@
   ;; Agenda
   (org-modules '(org-habit))
   (org-habit-graph-column 60)
-  (org-agenda-files '("~/Documents/Vault/agenda"))
+  (org-agenda-files '("~/Documents/Vault/agenda"
+		      "~/Documents/Vault/WIKI/notes"))
   (org-default-notes-file "~/Documents/Vault/agenda/refile.org")
 
   (org-todo-keywords
@@ -225,41 +238,7 @@
      ("TODO" ("WAITING") ("CANCELED") ("HOLD"))
      ("NEXT" ("WAITING") ("CANCELED") ("HOLD"))
      ("DONE" ("WAITING") ("CANCELED") ("HOLD"))))
-
-  (org-todo-keyword-faces
-   '(("TODO" . (:background "DodgerBlue" :weight bold :foreground "black"))
-     ("NEXT" . (:background "BlueViolet" :weight bold :foreground "black"))
-     ("DONE" . (:background "LimeGreen" :weight bold :foreground "black"))
-     ("WAITING" . (:background "DarkOrange" :weight bold :foreground "black"))
-     ("HOLD" . (:background "SlateGray" :weight bold :foreground "black"))
-     ("CANCELED" . (:background "DarkRed" :weight bold :foreground "black"))))
-
-  (org-agenda-custom-commands
-   '(("u" "Super View"
-      ((agenda "" ((org-super-agenda-groups
-		    '((:name "Today"
-			     :time-grid t
-			     :date today
-			     :scheduled today
-			     :order 1)
-		      (:discard (:habit t))))))
-       (alltodo "" ((org-agenda-overriding-header "")
-		    (org-super-agenda-groups
-		     '((:discard (:habit t))
-		       (:name "Important"
-			      :priority "A"
-			      :order 0)
-		       (:name "Next to do"
-			      :todo "NEXT"
-			      :order 0)
-		       (:name "Refile"
-			      :tag "REFILE"
-			      :order 2)
-		       (:name "Low Priority"
-			      :priority "C"
-			      :order 100)
-		       (:auto-category t)))))))))
-
+  
   (org-enforce-todo-dependencies t)
   (org-agenda-start-on-weekday nil)
   (org-agenda-span 'day)
@@ -310,8 +289,10 @@
      (emacs-lisp . t)
      (shell . t)
      (org . t)
-     (python . t)))
-
+     (python . t)
+     (scheme . t)
+     (dot . t)))
+  
   (setq org-capture-templates
 	'(("t" "Todo" entry (file "~/Documents/Vault/agenda/refile.org")
 	   "* TODO %?\n%u\n")
@@ -328,8 +309,10 @@
     (not (member (nth 2 (org-heading-components)) org-done-keywords))))
 
 (use-package org-roam
+  :demand t
   :ensure t
-  :after org
+  ;; :after org
+  :hook (org-roam-mode . visible-mode)
   :bind (("C-c n l" . org-roam-buffer-toggle)
          ("C-c n f" . org-roam-node-find)
          ("C-c n g" . org-roam-graph)
@@ -340,14 +323,10 @@
   :custom
   (org-roam-directory (file-truename "~/Documents/Vault/WIKI/notes"))
   (org-roam-database-connector 'sqlite-builtin)
+  (org-roam-fontify-like-in-org-mode t)
   (org-roam-node-display-template (concat "${title:*} " (propertize "${tags:25}" 'face 'org-tag)))
   :config
   (org-roam-db-autosync-mode))
-
-(use-package org-super-agenda
-  :ensure t
-  :init
-  (org-super-agenda-mode))
 
 (use-package org-appear
   :ensure t
@@ -373,3 +352,15 @@
   (wrap-region-add-wrapper "=" "=" nil 'org-mode) 
   (wrap-region-add-wrapper "~" "~" nil 'org-mode) 
   (wrap-region-add-wrapper "+" "+" nil 'org-mode))
+
+(use-package geiser
+  :ensure t
+  :defer t
+  :config
+  (setq geiser-default-implementation 'guile)
+  (setq geiser-repl-use-other-window t)
+  (add-hook 'scheme-mode-hook #'geiser-mode))
+
+(use-package geiser-guile
+  :ensure t
+  :after geiser)
