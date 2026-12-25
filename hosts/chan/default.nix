@@ -3,7 +3,8 @@
     ./network.nix
     ./hardware-configuration.nix
 
-    ../public/core
+    # core
+    ../public
 
     # user(s)
     ../../users/apostolic
